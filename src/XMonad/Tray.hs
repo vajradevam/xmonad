@@ -35,6 +35,36 @@
 -- 'withStaloneTray' starts @stalonetray@ itself (only if it is not already
 -- running), so remove any @trayer@ or @stalonetray@ line from your
 -- startup scripts.  Set 'traySpawn' to 'False' to start it yourself.
+--
+-- Fullscreen auto-hiding reacts to windows floated over the whole screen
+-- and to windows with @_NET_WM_STATE_FULLSCREEN@ set.  Core xmonad ignores
+-- applications' own fullscreen requests, so add @ewmhFullscreen . ewmh@
+-- (from xmonad-contrib) for browsers and video players to trigger it.
+--
+-- = NixOS
+--
+-- Build xmonad from a fork containing this module with the flake's
+-- NixOS module.  In the system @flake.nix@:
+--
+-- > inputs.xmonad.url = "github:vajradevam/xmonad/stalonetray-tray";
+-- > inputs.xmonad.inputs.nixpkgs.follows = "nixpkgs";
+--
+-- and in the @nixosSystem@ modules:
+--
+-- > xmonad.nixosModule
+-- > ({ pkgs, ... }: {
+-- >   services.xserver.windowManager.xmonad = {
+-- >     enable                 = true;
+-- >     enableContribAndExtras = true;  -- contrib is rebuilt against the fork
+-- >     flake.enable           = true;  -- use xmonad from the input above
+-- >     config                 = ./xmonad.hs;
+-- >   };
+-- >   # xmonad starts stalonetray itself, so it must be on PATH
+-- >   environment.systemPackages = [ pkgs.stalonetray pkgs.xmobar ];
+-- > })
+--
+-- then @sudo nixos-rebuild switch --flake .#\<host\>@ and log in again.
+-- @nix flake update xmonad@ picks up new commits on the branch.
 -----------------------------------------------------------------------------
 
 module XMonad.Tray
