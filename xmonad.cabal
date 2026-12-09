@@ -63,6 +63,7 @@ library
                    XMonad.ManageHook
                    XMonad.Operations
                    XMonad.StackSet
+                   XMonad.Tray
   other-modules:   Paths_xmonad
   hs-source-dirs:  src
   build-depends:   base                  >= 4.12 && < 5

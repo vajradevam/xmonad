@@ -2,7 +2,7 @@
 
 We're going to take you, step-by-step, through the process of
 configuring xmonad, setting up [xmobar] as a status bar, configuring
-[trayer-srg] as a tray, and making it all play nicely together.
+[stalonetray] as a tray, and making it all play nicely together.
 
 We assume that you have read the [xmonad guided tour] already.  It is a
 bit dated at this point but, because xmonad is stable, the guide should
@@ -614,11 +614,9 @@ First, we set the font to use for the bar, as well as the colors.  The
 position options are documented well in xmobar's [quick-start.org].  The
 particular option of `TopW L 90` says to put the bar in the upper left
 of the screen, and make it consume 90% of the width of the screen (we
-need to leave a little bit of space for `trayer-srg`).  If you're up for
-it—and this really requires more shell-scripting than Haskell
-knowledge—you can also try to seamlessly embed trayer into xmobar by
-using [trayer-padding-icon.sh] and following the advice given in that
-thread.
+leave a little bit of space at its right end for the tray, which
+`XMonad.Tray` draws on top of the bar; see [Configuring Related
+Utilities]).
 
 In the commands list you, well, define commands.  Commands are the
 pieces that generate the content to be displayed in your bar.  These
@@ -896,7 +894,7 @@ to set our desktop background, and the like.
 For this, we will need a few pieces of software.
 
 ``` shell
-apt-get install trayer xscreensaver
+apt-get install stalonetray xscreensaver
 ```
 
 If you want a network applet, something to set your desktop background,
@@ -920,10 +918,6 @@ Your `~/.xinitrc` may wind up looking like this:
 
 # [... default stuff that your distro may throw in here ...] #
 
-# Set up an icon tray
-trayer --edge top --align right --SetDockType true --SetPartialStrut true \
- --expand true --width 10 --transparent true --tint 0x5f5f5f --height 18 &
-
 # Set the default X cursor to the usual pointer
 xsetroot -cursor_name left_ptr
 
@@ -943,10 +937,24 @@ fi
 exec xmonad
 ```
 
-Notice the call to `trayer` above.  The options tell it to go on the top
-right, with a default width of 10% of the screen (to nicely match up
-with xmobar, which we set to a width of 90% of the screen).  We give it
-a color and a height.
+Notice that there is no tray in the script above.  xmonad starts and
+places [stalonetray] itself; add `withStaloneTray` from `XMonad.Tray` to
+your `main`:
+
+``` haskell
+import XMonad.Tray
+
+main = xmonad . ewmhFullscreen . ewmh . xmobarProp
+     . withStaloneTray def { trayIconSize = 18, trayBackground = "#5f5f5f" }
+     $ myConfig
+```
+
+The tray is pinned to the right end of xmobar, always stacked directly
+above it, hidden together with it, and hidden while a fullscreen window
+is visible on xmobar's screen.  Leave some empty space at the right end
+of xmobar's `template` for the icons.  See the documentation of
+`XMonad.Tray` for the other options (`trayAlign`, `trayOffset`,
+`trayMatchHeight`, `trayAutoHide`, …).
 
 Then we fire up the rest of the programs that interest us.
 
@@ -984,9 +992,6 @@ myConfig = def
 
 myStartupHook :: X ()
 myStartupHook = do
-  spawnOnce "trayer --edge top --align right --SetDockType true \
-            \--SetPartialStrut true --expand true --width 10 \
-            \--transparent true --tint 0x5f5f5f --height 18"
   spawnOnce "feh --bg-fill --no-fehbg ~/.wallpapers/haskell-red-noise.png"
   -- … and so on …
 ```
@@ -1293,7 +1298,6 @@ either :)
 [xmonad guided tour]: https://xmonad.org/tour.html
 [xmonad mailing list]: https://mail.haskell.org/mailman/listinfo/xmonad
 [xmonad's GitHub page]: https://github.com/xmonad/xmonad
-[trayer-padding-icon.sh]: https://codeberg.org/xmobar/xmobar/issues/239#issuecomment-537931
 [xmonad-contrib documentation]: https://hackage.haskell.org/package/xmonad-contrib
 [GNU Image Manipulation Program]: https://www.gimp.org/
 [Basic Desktop Environment Integration]: https://wiki.haskell.org/Xmonad/Basic_Desktop_Environment_Integration
@@ -1324,7 +1328,8 @@ either :)
 [xmobar's `Installation` section]: https://codeberg.org/xmobar/xmobar#installation
 
 [Haskell]: https://www.haskell.org/
-[trayer-srg]: https://github.com/sargon/trayer-srg
+[stalonetray]: https://kolbusa.github.io/stalonetray/
+[Configuring Related Utilities]: #configuring-related-utilities
 [record update]: http://learnyouahaskell.com/making-our-own-types-and-typeclasses
 [lambda abstraction]: https://wiki.haskell.org/Lambda_abstraction
 [GNU Emacs conventions]: https://www.gnu.org/software/emacs/manual/html_node/elisp/Key-Sequences.html#Key-Sequences
